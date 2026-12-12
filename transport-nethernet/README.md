@@ -3,8 +3,8 @@
 A NetherNet transport for Netty: Bedrock's WebRTC data channel transport, with a
 server endpoint that takes joins from HTTP, Xbox RPC and LAN signaling (and from
 NXS through the [`nethernet-nxs`](../nethernet-nxs/README.md) module), and a
-client channel. In NetworkM this module targets Java 25 and runs on libwebrtc
-through the data channels variant of
+client channel. This module targets Java 25 and can use libwebrtc or
+libdatachannel. The libwebrtc engine uses the data channels variant of
 [EduGeyser's webrtc-java fork](https://github.com/EduGeyser/webrtc-java),
 with Maven coordinates `io.github.sendablemetatype.webrtc:webrtc-java` and Java
 packages under `io.github.sendablemetatype.webrtc`. Consumers also need matching
@@ -25,13 +25,15 @@ choices below rest on both.
 
 > [!IMPORTANT]
 > Include at least one native engine for the runtime platform. See
-> [choosing an engine](../README.md#choosing-an-engine) for coordinates,
-> classifiers and local builds.
+> [Choosing an engine](../README.md#choosing-an-engine) for the selection
+> rules, native classifiers and runtime requirements.
 
 ### Engine
 
 Channels never touch libwebrtc directly. They run on a `NetherNetEngine`
-(package `engine`), which creates peers and the shared ICE port. The default selector prefers libwebrtc and falls back to libdatachannel. Configure the libwebrtc implementation with `WebRtcEngine.builder()` and these settings.
+(package `engine`), which creates peers and the shared ICE port. The default
+selector prefers libwebrtc and falls back to libdatachannel. Configure the
+libwebrtc implementation with `WebRtcEngine.builder()` and these settings.
 
 | Builder method | Default | What it sets |
 | --- | --- | --- |
@@ -40,7 +42,8 @@ Channels never touch libwebrtc directly. They run on a `NetherNetEngine`
 | `fieldTrials(Map)` | none | WebRTC field trials for every factory. |
 | `nativeLogThreshold(Severity)` | `WARNING` | The lowest native severity that reaches SLF4J, see [Native log](#native-log). |
 
-The selector loads the chosen binding before returning the engine. The libwebrtc builder also supports lazy loading with `build()`.
+The selector loads the chosen binding before returning the engine. The
+libwebrtc builder also supports lazy loading with `build()`.
 
 An engine has exactly one owner, which closes it. Every channel constructor and
 every `NetherNetChannelFactory` method makes the ownership explicit:
@@ -965,16 +968,27 @@ share one sink.
 
 ### Native integration tests
 
-The default test suite runs on a pure Java fake engine. To also run the engine
-conformance suite and the end-to-end tests on real libwebrtc, select the native
-classifier for the test JVM, for example:
+The default test suite uses a pure Java fake engine. To run the conformance
+suite against a native engine, select the classifier for the test JVM.
+The libwebrtc flag also enables the end-to-end tests. These examples target
+Linux x86-64 with glibc.
 
 ```shell
 ./gradlew :transport-nethernet:test -PwebrtcNativePlatform=linux-x86_64
+./gradlew :transport-nethernet:test -PdataChannelNativePlatform=linux-glibc-x86_64
 ```
 
-CI selects the native classifier for each runner and includes these tests in
-the build and release checks.
+Pass both flags together to exercise negotiation, data exchange and shutdown
+between the two engines. This example targets macOS ARM64.
+
+```shell
+./gradlew :transport-nethernet:test \
+    -PwebrtcNativePlatform=macos-aarch64 -PdataChannelNativePlatform=macos-arm64
+```
+
+CI selects native classifiers for the build and release checks.
+See [Loading both NetherNet native engines](../docs/native-co-loading.md)
+for checks to repeat when a native dependency changes.
 
 ### Projects using NetworkM
 

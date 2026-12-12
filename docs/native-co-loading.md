@@ -40,9 +40,10 @@ setting or TLS runtime:
 2. Load both engines in fresh JVMs, once in each order. Exercise negotiation,
    bidirectional data exchange and shutdown with the actual runtime artifacts.
 3. Run the NetworkM suite with both native classifiers as described in
-   [Choosing an engine](../README.md#choosing-an-engine). It exchanges reliable
-   and unreliable messages with each engine acting as offerer, then checks
-   that the surviving engine still works after the other closes.
+   [Native integration tests](../transport-nethernet/README.md#native-integration-tests).
+   It exchanges reliable and unreliable messages with each engine acting as
+   offerer, then checks that the surviving engine still works after the other
+   closes.
 
 See the [OpenJDK native library loader](https://github.com/openjdk/jdk/blob/master/src/java.base/share/classes/jdk/internal/loader/NativeLibraries.java)
 for the JVM library lifecycle.
